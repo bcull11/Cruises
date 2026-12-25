@@ -1,4 +1,4 @@
-const CACHE = 'dinners-091b79374e';
+const CACHE = 'dinners-aa2ccd0355';
 const CORE = ['./', 'index.html', 'recipes.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

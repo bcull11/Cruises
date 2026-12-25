@@ -72,7 +72,7 @@ footer{color:var(--soft);font-size:14px}
         <select id="people"><option>2</option><option>3</option><option>4</option></select>
       </label>
       <label>Days to plan
-        <select id="days"><option>1</option><option>2</option><option selected>3</option></select>
+        <select id="days"><option selected>3</option><option>5</option><option>7</option><option>10</option></select>
       </label>
       <label>Ease of prep
         <select id="ease"><option value="quick">Quick</option><option value="all">All</option></select>
@@ -165,7 +165,7 @@ function save() {
 
 function restore(d) {
   if (!d?.o) return false;
-  fields.forEach(f => { if (d.o[f]) $(f).value = d.o[f]; });
+  fields.forEach(f => { if (d.o[f] && [...$(f).options].some(o => o.value === d.o[f])) $(f).value = d.o[f]; });
   plan = (d.ids || []).map(n => R.find(r => r.n === n)).filter(Boolean);
   return true;
 }
