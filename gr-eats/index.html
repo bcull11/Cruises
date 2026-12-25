@@ -1,0 +1,419 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GR Eats">
+<title>GR Eats</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#F2ECDA">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F2ECDA;
+    --paper-deep: #E9E0C6;
+    --card: #FFFCF3;
+    --ink: #2A2117;
+    --ink-soft: #6B5F4F;
+    --rust: #A94B22;
+    --rust-deep: #8A3B19;
+    --sage: #52705A;
+    --gold: #C69A3B;
+    --rule: #D8CBA9;
+    --shadow: rgba(42,33,23,0.16);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, #F8F2E1 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* subtle paper grain */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    opacity:0.05;
+    background-image: repeating-linear-gradient(0deg, #000 0px, transparent 1px, transparent 2px);
+    z-index:0;
+  }
+
+  .wrap{ max-width:640px; margin:0 auto; position:relative; z-index:1; padding-bottom:48px; }
+
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background: linear-gradient(180deg, var(--paper) 82%, rgba(242,236,218,0));
+    padding: max(18px, env(safe-area-inset-top)) 20px 10px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--rust-deep); font-weight:600; margin:0 0 4px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:600;
+    font-size:32px;
+    line-height:1.02;
+    margin:0 0 2px;
+    color:var(--ink);
+  }
+  h1 em{ font-style:italic; font-weight:400; color:var(--rust); }
+
+  .sub{
+    font-size:13px; color:var(--ink-soft); margin:2px 0 16px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  /* search */
+  .search-row{
+    display:flex; align-items:center; gap:8px;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:11px;
+    padding:10px 12px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 2px 6px var(--shadow);
+  }
+  .search-row svg{ flex:0 0 auto; opacity:.55; }
+  .search-row input{
+    border:none; outline:none; background:transparent;
+    font-family:'Inter', sans-serif; font-size:16px; color:var(--ink);
+    flex:1; min-width:0;
+  }
+  .search-row input::placeholder{ color:#9c8f78; }
+  .clear-btn{
+    display:none; border:none; background:none; color:var(--ink-soft);
+    font-size:18px; padding:0 2px; cursor:pointer; line-height:1;
+  }
+
+  /* sort segmented control */
+  .controls-row{
+    display:flex; gap:8px; margin-top:10px; align-items:center;
+  }
+  .segmented{
+    display:flex; background:var(--paper-deep); border-radius:9px; padding:3px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600;
+    flex:1;
+  }
+  .segmented button{
+    flex:1; border:none; background:transparent; padding:7px 6px; border-radius:7px;
+    color:var(--ink-soft); cursor:pointer; letter-spacing:.03em;
+  }
+  .segmented button.active{
+    background:var(--ink); color:var(--paper);
+  }
+
+  .count-badge{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft);
+    white-space:nowrap; padding-left:2px;
+  }
+
+  /* category chips */
+  .chip-scroll{
+    display:flex; gap:8px; overflow-x:auto; padding: 12px 20px 4px;
+    scrollbar-width:none;
+  }
+  .chip-scroll::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex:0 0 auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; font-weight:500;
+    border:1px solid var(--rule);
+    background:var(--card);
+    color:var(--ink-soft);
+    padding:7px 12px;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip.active{
+    background:var(--ink); border-color:var(--ink); color:var(--paper);
+  }
+  .chip .dot{
+    display:inline-block; width:7px; height:7px; border-radius:50%;
+    margin-right:6px; position:relative; top:-1px;
+  }
+
+  /* card list */
+  #list{ padding: 8px 20px 0; display:flex; flex-direction:column; gap:12px; }
+
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:12px;
+    padding:14px 16px 14px 18px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 3px 10px var(--shadow);
+    overflow:hidden;
+    animation: rise .28s ease both;
+  }
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:5px;
+    background:var(--tab-color, var(--rust));
+  }
+
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+
+  .name{
+    font-family:'Fraunces', serif; font-weight:600; font-size:18px;
+    line-height:1.2; color:var(--ink); margin:0;
+  }
+
+  .stamp{
+    flex:0 0 auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; font-weight:600;
+    color:var(--rust-deep);
+    border:1.5px solid var(--rust-deep);
+    border-radius:6px;
+    padding:2px 7px;
+    transform: rotate(-3deg);
+    white-space:nowrap;
+    opacity:0.9;
+  }
+
+  .tag-row{ display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap; }
+  .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--tab-color, var(--rust-deep)); font-weight:600;
+  }
+  .addr{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--ink-soft);
+    margin-top:8px; line-height:1.4;
+  }
+
+  .card-actions{
+    display:flex; gap:10px; margin-top:10px; align-items:center;
+  }
+  .directions-link{
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    color:var(--sage); text-decoration:none;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .directions-link:active{ opacity:.6; }
+  .menu-link{
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    color:var(--rust-deep); text-decoration:none;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .menu-link:active{ opacity:.6; }
+
+  .empty{
+    text-align:center; padding: 60px 20px; color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace; font-size:13px; line-height:1.7;
+  }
+  .empty .big{ font-family:'Fraunces', serif; font-size:22px; color:var(--ink); display:block; margin-bottom:8px; font-style:italic;}
+
+  footer{
+    text-align:center; padding:24px 20px 8px; color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ animation:none; }
+  }
+</style>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">West Michigan · Personal Directory</p>
+    <h1>GR <em>Eats</em></h1>
+    <p class="sub" id="originLine">from home · 121 places on file</p>
+
+    <div class="search-row">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="Search by name, cuisine, or street…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="clear-btn" id="clearBtn" aria-label="Clear">&times;</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="segmented" id="sortSeg">
+        <button data-sort="distance" class="active">NEAREST</button>
+        <button data-sort="az">A–Z</button>
+      </div>
+      <span class="count-badge" id="countBadge">121 shown</span>
+    </div>
+  </header>
+
+  <nav class="chip-scroll" id="chipRow"></nav>
+
+  <main id="list"></main>
+
+  <footer>Distances are straight-line, not driving miles · tap Directions for the real route</footer>
+</div>
+
+<script>
+
+const DATA = [{"name": "China Chef Chinese Restaurant", "address": "4335 Lake Michigan Dr NW, Grand Rapids, MI 49534", "food": "Chinese", "distance": 0.5}, {"name": "Peppermill Cafe", "address": "4511 Lake Michigan Dr NW, Walker, MI 49534", "food": "American/Family Diner", "distance": 0.5}, {"name": "Uccello's (Standale/Walker)", "address": "4787 Lake Michigan Dr NW, Walker, MI 49534", "food": "Italian/Pizza", "distance": 0.7}, {"name": "Westside Social", "address": "2802 Lake Michigan Dr NW, Grand Rapids, MI 49504", "food": "American Bar", "distance": 1.8}, {"name": "The Walker Roadhouse", "address": "3272 Remembrance Rd NW, Grand Rapids, MI 49534", "food": "American/Bar", "distance": 1.9}, {"name": "The Latin House", "address": "3363 Remembrance Rd NW, Walker, MI 49534", "food": "Colombian/Latin American", "distance": 1.9}, {"name": "Stubburn BBQ", "address": "3381 Remembrance Rd NW, Walker, MI 49534", "food": "BBQ", "distance": 1.9}, {"name": "Sobie Meats", "address": "3450 Remembrance Rd NW, Walker, MI 49534", "food": "Butcher Shop/Deli", "distance": 1.9}, {"name": "Sandy's Donuts", "address": "2040 Leonard St NW, Grand Rapids, MI 49504", "food": "Donuts/Bakery", "distance": 3.1}, {"name": "Bestside", "address": "1645 Leonard St NW, Grand Rapids, MI 49504", "food": "Bar & Grill", "distance": 3.5}, {"name": "Westsider Cafe", "address": "1180 Walker Ave NW, Grand Rapids, MI 49504", "food": "Breakfast/Brunch", "distance": 4.0}, {"name": "Gino's Pizza Westside", "address": "1132 Walker Ave NW, Grand Rapids, MI 49504", "food": "Pizza", "distance": 4.0}, {"name": "Steenstra's Royal Dutch Bakery", "address": "3940 30th St SW, Grandville, MI 49418", "food": "Bakery/Donuts", "distance": 4.0}, {"name": "El Granjero Mexican Grill", "address": "950 Bridge St NW, Grand Rapids, MI 49504", "food": "Mexican", "distance": 4.1}, {"name": "Sweet Racks Smokin' Butts BBQ", "address": "2996 28th St SW, Grandville, MI 49418", "food": "BBQ", "distance": 4.1}, {"name": "Bangkok Taste (Jenison)", "address": "674 Baldwin St, Jenison, MI 49428", "food": "Thai", "distance": 4.3}, {"name": "Blue Dog Tavern", "address": "638 Stocking Ave NW, Grand Rapids, MI 49504", "food": "Bar & Grill", "distance": 4.4}, {"name": "Maggie's Kitchen", "address": "636 Bridge St NW, Grand Rapids, MI 49504", "food": "Mexican/Latin American", "distance": 4.5}, {"name": "Nonla Burger", "address": "449 Bridge St NW, Grand Rapids, MI 49504", "food": "Burgers", "distance": 4.7}, {"name": "Butcher's Union", "address": "438 Bridge St NW, Grand Rapids, MI 49504", "food": "American/Steak", "distance": 4.7}, {"name": "Gin Gin's", "address": "345 Summer Ave NW, Grand Rapids, MI 49504", "food": "American/Steakhouse", "distance": 4.7}, {"name": "The Mitten Brewing Company", "address": "527 Leonard St NW, Grand Rapids, MI 49504", "food": "Brewery/Pizza", "distance": 4.8}, {"name": "Two Scotts Barbecue", "address": "536 Leonard St NW, Grand Rapids, MI 49504", "food": "BBQ", "distance": 4.8}, {"name": "Sabor Latino", "address": "825 Cesar E. Chavez Ave SW, Grand Rapids, MI 49503", "food": "Caribbean/Latin American", "distance": 4.9}, {"name": "Rincon Criollo Restaurant", "address": "1523 Cesar E. Chavez Ave SW, Grand Rapids, MI 49503", "food": "Cuban/Latin American", "distance": 4.9}, {"name": "Lindo Mexico", "address": "1742 28th St SW, Wyoming, MI 49519", "food": "Mexican", "distance": 4.9}, {"name": "Marge's Donut Den", "address": "1751 28th St SW, Wyoming, MI 49519", "food": "Donuts/Bakery", "distance": 4.9}, {"name": "The Win Tavern 33", "address": "7628 Georgetown Center Dr, Jenison, MI 49428", "food": "Sports Bar", "distance": 4.9}, {"name": "Pind Indian Cuisine", "address": "241 Fulton St W, Grand Rapids, MI 49504", "food": "Indian", "distance": 5.0}, {"name": "Bistro Bella Vita", "address": "44 Cesar E. Chavez Ave SW, Grand Rapids, MI 49503", "food": "Italian/French Fine Dining", "distance": 5.1}, {"name": "The Chop House", "address": "190 Monroe Ave NW, Grand Rapids, MI 49503", "food": "Steakhouse", "distance": 5.1}, {"name": "Sushi Yama", "address": "146 Monroe Center St NW, Grand Rapids, MI 49503", "food": "Sushi/Japanese", "distance": 5.1}, {"name": "Littlebird", "address": "95 Monroe Center St NW, Grand Rapids, MI 49503", "food": "Brunch/American", "distance": 5.2}, {"name": "BrickYard Tavern", "address": "940 Monroe Ave NW, Grand Rapids, MI 49503", "food": "American/Bar & Grill", "distance": 5.2}, {"name": "Leo's Seafood Restaurant & Bar", "address": "60 Ottawa Ave NW, Grand Rapids, MI 49503", "food": "Seafood/Steak", "distance": 5.2}, {"name": "Monsoon GR", "address": "55 Monroe Center St NW, Grand Rapids, MI 49503", "food": "Vietnamese", "distance": 5.3}, {"name": "Garden District", "address": "55 Monroe Center St NW, Grand Rapids, MI 49503", "food": "Cajun/Creole", "distance": 5.3, "menu": "https://gardendistrictgr.com/menu/"}, {"name": "Two Beards Deli", "address": "38 Commerce Ave SW, Grand Rapids, MI 49503", "food": "Deli/Sandwiches", "distance": 5.3}, {"name": "Rak: Modern Thai & Cocktails", "address": "435 Ionia Ave SW, Grand Rapids, MI 49503", "food": "Thai", "distance": 5.3}, {"name": "Fish Lads", "address": "435 Ionia Ave SW #107a, Grand Rapids, MI 49503", "food": "Seafood", "distance": 5.3}, {"name": "China City", "address": "1140 Monroe Ave NW, Grand Rapids, MI 49503", "food": "Chinese", "distance": 5.4}, {"name": "MeXo Tequila & Mezcal Bar", "address": "118 Fulton St E, Grand Rapids, MI 49503", "food": "Mexican", "distance": 5.4}, {"name": "Heritage Restaurant (GRCC Culinary)", "address": "151 Fountain St NE, Grand Rapids, MI 49503", "food": "Fine Dining (Culinary School)", "distance": 5.5}, {"name": "One Stop Coney Shop", "address": "154 Fulton St E, Grand Rapids, MI 49503", "food": "Hot Dogs/Coney", "distance": 5.5}, {"name": "Graydon's Crossing", "address": "1223 Plainfield Ave NE, Grand Rapids, MI 49505", "food": "American Pub", "distance": 5.5}, {"name": "Bangkok Taste Cuisine", "address": "15 Jefferson Ave SE, Grand Rapids, MI 49503", "food": "Thai", "distance": 5.5}, {"name": "China Buffet & Grill", "address": "1038 28th St SW, Wyoming, MI 49509", "food": "Chinese Buffet", "distance": 5.6}, {"name": "Three Happiness Restaurant", "address": "3330 Alpine Ave NW STE C, Grand Rapids, MI 49544", "food": "Chinese", "distance": 5.9}, {"name": "First Wok (Alpine Ave NW)", "address": "3509 Alpine Ave NW, Grand Rapids, MI 49544", "food": "Chinese", "distance": 5.9}, {"name": "Golden 28", "address": "627 28th St SW, Wyoming, MI 49509", "food": "Vietnamese/Chinese", "distance": 5.9}, {"name": "Martha's Pizza", "address": "208 Union Ave NE, Grand Rapids, MI 49503", "food": "Pizza", "distance": 6.0}, {"name": "La Huasteca Mexican Restaurant", "address": "1811 Plainfield Ave NE, Grand Rapids, MI 49505", "food": "Mexican", "distance": 6.1}, {"name": "Mokaya", "address": "638 Wealthy St SE, Grand Rapids, MI 49503", "food": "Chocolate Shop", "distance": 6.1}, {"name": "The Winchester", "address": "648 Wealthy St SE, Grand Rapids, MI 49503", "food": "American Gastropub", "distance": 6.2}, {"name": "Donkey Taqueria", "address": "665 Wealthy St SE, Grand Rapids, MI 49503", "food": "Mexican", "distance": 6.2}, {"name": "Zivio", "address": "724 Wealthy St SE, Grand Rapids, MI 49503", "food": "Mediterranean", "distance": 6.2}, {"name": "grove", "address": "919 Cherry St SE, Grand Rapids, MI 49506", "food": "Fine Dining/American", "distance": 6.4}, {"name": "The Green Well", "address": "924 Cherry St SE, Grand Rapids, MI 49506", "food": "American", "distance": 6.4}, {"name": "Great Lakes Chinese Restaurant", "address": "1851 44th St SW, Wyoming, MI 49519", "food": "Chinese", "distance": 6.4}, {"name": "Black Napkin", "address": "966 Fulton St E, Grand Rapids, MI 49503", "food": "Burgers", "distance": 6.5}, {"name": "Dirty Plate Bistro", "address": "961 Fulton St E, Grand Rapids, MI 49503", "food": "Bistro (New American)", "distance": 6.5}, {"name": "Van's Pastry Shoppe", "address": "955 Fulton St E, Grand Rapids, MI 49503", "food": "Bakery/Donuts", "distance": 6.5}, {"name": "Red Bowl | Chinese", "address": "1001 Lake Dr SE, Grand Rapids, MI 49506", "food": "Chinese", "distance": 6.5}, {"name": "KCM", "address": "209 Diamond Ave SE, Grand Rapids, MI 49506", "food": "Japanese/Korean", "distance": 6.5}, {"name": "Ginza Sushi & Ramen Bar", "address": "1015 Michigan St NE, Grand Rapids, MI 49503", "food": "Sushi/Ramen", "distance": 6.6}, {"name": "Testa Rossa Italian Ristorante", "address": "1017 Wealthy St SE, Grand Rapids, MI 49506", "food": "Italian", "distance": 6.6}, {"name": "Seoul Market", "address": "660 36th St SW, Wyoming, MI 49509", "food": "Korean", "distance": 6.6}, {"name": "Thai Table", "address": "1059 Wealthy St SE, Grand Rapids, MI 49506", "food": "Thai", "distance": 6.7}, {"name": "Quarantino's", "address": "1444 Lake Dr SE, Grand Rapids, MI 49506", "food": "Pizza", "distance": 7.1}, {"name": "That Early Bird", "address": "1445 Lake Dr SE, Grand Rapids, MI 49506", "food": "Cafe/Breakfast", "distance": 7.1}, {"name": "Chez Olga", "address": "1441 Wealthy St SE, Grand Rapids, MI 49506", "food": "Caribbean/Haitian", "distance": 7.1}, {"name": "The Old Goat", "address": "2434 Eastern Ave SE, Grand Rapids, MI 49507", "food": "American", "distance": 7.2}, {"name": "Lai Thai Kitchen", "address": "1621 Leonard St NE, Grand Rapids, MI 49505", "food": "Thai", "distance": 7.4}, {"name": "Amore Trattoria Italiana", "address": "5080 Alpine Ave NW, Comstock Park, MI 49321", "food": "Italian", "distance": 7.5}, {"name": "Jose's Restaurante", "address": "3910 Division Ave S, Grand Rapids, MI 49548", "food": "Mexican", "distance": 7.5}, {"name": "Tandoori Hut GR", "address": "5182 Alpine Ave NW, Comstock Park, MI 49321", "food": "Indian Buffet", "distance": 7.6, "menu": "https://www.grubhub.com/restaurant/tandoori-hut-gr-5182-alpine-ave-nw-comstock-park/11534200"}, {"name": "My Kitchen", "address": "3338 Eastern Ave SE, Grand Rapids, MI 49508", "food": "Chinese", "distance": 7.8}, {"name": "Blue Ginger | Asian Kitchen", "address": "5751 Byron Center Ave SW K, Wyoming, MI 49519", "food": "Chinese/Asian", "distance": 7.8}, {"name": "Gaslight Kitchen Asian Cuisine", "address": "2128 Wealthy St SE, Grand Rapids, MI 49506", "food": "Chinese", "distance": 8.0}, {"name": "Pho Anh Trang", "address": "3633 Eastern Ave SE, Grand Rapids, MI 49508", "food": "Vietnamese/Chinese", "distance": 8.0}, {"name": "Olives", "address": "2162 Wealthy St SE, Grand Rapids, MI 49506", "food": "American", "distance": 8.1}, {"name": "Tokyo Buffet & Grill", "address": "5316 Clyde Park Ave SW Ste N, Wyoming, MI 49509", "food": "Asian Buffet", "distance": 8.2}, {"name": "Charlie's Bar & Grille", "address": "3519 Plainfield Ave NE, Grand Rapids, MI 49525", "food": "Bar & Grill", "distance": 8.3}, {"name": "China Max Express", "address": "4720 Division Ave S, Grand Rapids, MI 49548", "food": "Chinese", "distance": 8.3}, {"name": "Bud & Stanleys Pub & Grub", "address": "1701 4 Mile Rd NE, Grand Rapids, MI 49525", "food": "Pub", "distance": 8.5}, {"name": "Nu-Thai Bistro", "address": "2055 28th St SE Ste 9, Grand Rapids, MI 49508", "food": "Thai", "distance": 8.7}, {"name": "Mr. & Mrs. Crab Juicy Seafood & Bar", "address": "2739 Breton Rd SE, Grand Rapids, MI 49546", "food": "Seafood/Cajun", "distance": 9.1}, {"name": "Licari's Sicilian Pizza Kitchen", "address": "3123 Leonard St NE, Grand Rapids, MI 49525", "food": "Pizza/Italian", "distance": 9.2}, {"name": "Gursha Ethiopian Restaurant", "address": "4301 Kalamazoo Ave SE Ste 15, Grand Rapids, MI 49508", "food": "Ethiopian", "distance": 9.2}, {"name": "Zesty Gyros", "address": "1971 E Beltline Ave NE, Grand Rapids, MI 49525", "food": "Mediterranean/Gyros", "distance": 9.3}, {"name": "Thai Chef Restaurant", "address": "1971 E Beltline Ave NE #119, Grand Rapids, MI 49525", "food": "Thai", "distance": 9.3}, {"name": "Fuji Yama Asian Bistro", "address": "1501 E Beltline Ave NE, Grand Rapids, MI 49525", "food": "Japanese/Asian Fusion", "distance": 9.3}, {"name": "Bostwick Bakery of Plainfield", "address": "4029 Plainfield Ave NE, Grand Rapids, MI 49525", "food": "Bakery/Donuts", "distance": 9.3}, {"name": "Thai Express", "address": "4313 Kalamazoo Ave SE, Kentwood, MI 49508", "food": "Thai", "distance": 9.3}, {"name": "Mithu Sri Lankan & Indian Cuisine", "address": "4309 Kalamazoo Ave SE, Grand Rapids, MI 49508", "food": "Sri Lankan/Indian", "distance": 9.3}, {"name": "Sheshco Mediterranean Grill", "address": "2121 Celebration Dr NE #700, Grand Rapids, MI 49525", "food": "Mediterranean/Lebanese", "distance": 9.4}, {"name": "Herb & Fire (Celebration)", "address": "2121 Celebration Dr NE #250, Grand Rapids, MI 49525", "food": "Pizza (Vegan/Veg options)", "distance": 9.4}, {"name": "Jaku Sushi North", "address": "2289 E Beltline Ave NE Ste B, Grand Rapids, MI 49525", "food": "Sushi/Japanese", "distance": 9.6}, {"name": "Acapulco Mexican Grill", "address": "2230 E Beltline Ave NE, Grand Rapids, MI 49525", "food": "Mexican", "distance": 9.6}, {"name": "Pal's Indian Cuisine", "address": "2887 28th St SE, Grand Rapids, MI 49512", "food": "Indian", "distance": 9.7}, {"name": "Nagoya Sushi (28th St AYCE)", "address": "2915 28th St SE, Grand Rapids, MI 49512", "food": "Japanese/Sushi", "distance": 9.7}, {"name": "Peking Inn", "address": "701 68th St SW #320, Byron Center, MI 49315", "food": "Chinese", "distance": 9.7}, {"name": "Le Kabob", "address": "3122 28th St SE, Grand Rapids, MI 49512", "food": "Mediterranean/Lebanese", "distance": 10.0}, {"name": "First Wok (44th St SE)", "address": "2207 44th St SE, Grand Rapids, MI 49508", "food": "Chinese", "distance": 10.0}, {"name": "Full Plate Cafe", "address": "6597 Division Ave S, Grand Rapids, MI 49548", "food": "Cafe/Breakfast", "distance": 10.1}, {"name": "Phoenix Rising Bakery", "address": "6725 Division Ave S, Grand Rapids, MI 49548", "food": "Bakery/Donuts", "distance": 10.2}, {"name": "Pizza Ranch", "address": "3858 28th St SE, Kentwood, MI 49512", "food": "Pizza Buffet", "distance": 10.8}, {"name": "Little Bangkok", "address": "850 Forest Hill Ave SE Ste A, Grand Rapids, MI 49546", "food": "Thai", "distance": 11.1}, {"name": "King Pot Korean BBQ & Hot Pot", "address": "4176 28th St SE, Grand Rapids, MI 49512", "food": "Korean BBQ/Hot Pot", "distance": 11.3}, {"name": "Irie Kitchen", "address": "6630 Kalamazoo Ave SE, Grand Rapids, MI 49508", "food": "Jamaican", "distance": 11.3}, {"name": "Fuji Buffet and Grill", "address": "4605 28th St SE, Grand Rapids, MI 49512", "food": "Asian Buffet", "distance": 11.7}, {"name": "Rio Grand Steakhouse", "address": "5501 Northland Dr NE, Grand Rapids, MI 49525", "food": "Steakhouse", "distance": 11.8}, {"name": "Russo Italian Restaurant + Market", "address": "350 84th St SW Suite 510, Byron Center, MI 49315", "food": "Italian/Deli", "distance": 12.1}, {"name": "Sapporo Ramen & Noodle Bar", "address": "5570 28th St SE, Grand Rapids, MI 49512", "food": "Ramen/Japanese", "distance": 12.8}, {"name": "New Dragon Chinese Restaurant", "address": "545 S State St # G, Sparta, MI 49345", "food": "Chinese", "distance": 13.0}, {"name": "Thai Fusion (Rockford)", "address": "2745 10 Mile Rd NE, Rockford, MI 49341", "food": "Thai", "distance": 13.6}, {"name": "Downtown Trini's & Margarita Joe's", "address": "148 E Division St, Sparta, MI 49345", "food": "Mexican/Tex-Mex", "distance": 13.8}, {"name": "Turk's Tavern", "address": "11139 Cleveland St, Nunica, MI 49448", "food": "American", "distance": 14.4}, {"name": "The Fat Burrito", "address": "3015 W Shore Dr, Holland, MI 49424", "food": "Mexican/Tex-Mex", "distance": 18.9}, {"name": "Nonno's Homestyle Italian & Pizzeria", "address": "4025 17 Mile Rd NE, Cedar Springs, MI 49319", "food": "Italian/Pizza", "distance": 20.3}, {"name": "The Unicorn Tavern", "address": "415 S Beechtree St, Grand Haven, MI 49417", "food": "Gastropub (New American)", "distance": 23.0, "menu": "https://www.toasttab.com/local/order/unicorn-tavern-415-s-beechtree"}];
+
+// Keyword-based bucketing: works on any free-text "food type" string,
+// not just the exact ones seen when this template was built. Rules are
+// checked in order; first keyword match wins. Add/edit rules to fit a
+// new dataset's vocabulary.
+const BUCKET_RULES = [
+  {label:"Steak & Seafood", color:"#7A2E2E", keys:["steak","seafood","crab","lobster","fish"]},
+  {label:"BBQ & Smoke", color:"#8A3B19", keys:["bbq","barbecue","smoke","butcher"]},
+  {label:"Pizza & Italian", color:"#B5652E", keys:["pizza","italian","trattoria","ristorante","brewery"]},
+  {label:"Chinese & Pan-Asian", color:"#9A6B1E", keys:["chinese","asian buffet","dim sum"]},
+  {label:"Japanese & Sushi", color:"#5B6B8C", keys:["japanese","sushi","ramen","izakaya"]},
+  {label:"Korean", color:"#3E6E8C", keys:["korean"]},
+  {label:"Thai & Vietnamese", color:"#4F7A4F", keys:["thai","vietnamese","pho"]},
+  {label:"Indian & Sri Lankan", color:"#B08A2E", keys:["indian","sri lankan","curry"]},
+  {label:"Mediterranean & Mideast", color:"#52705A", keys:["mediterranean","lebanese","gyro","greek","turkish","middle eastern"]},
+  {label:"Mexican & Latin American", color:"#C1592B", keys:["mexican","latin american","caribbean","cuban","colombian","haitian","taqueria"]},
+  {label:"Burgers, Dogs & Delis", color:"#8C5A3E", keys:["burger","deli","sandwich","hot dog","coney"]},
+  {label:"Bakery & Sweets", color:"#C69A3B", keys:["bakery","donut","doughnut","chocolate","dessert","ice cream","pastry"]},
+  {label:"Fine Dining", color:"#5A4A6B", keys:["fine dining","culinary school","tasting menu"]},
+  {label:"American & Pub", color:"#A94B22", keys:["american","bar","pub","gastropub","tavern","diner","brunch","breakfast","cafe","grill","cajun","creole"]},
+];
+const DEFAULT_BUCKET = {label:"Global & Other", color:"#6B5F4F"};
+
+function bucketOf(food){
+  const f = (food || "").toLowerCase();
+  for(const rule of BUCKET_RULES){
+    if(rule.keys.some(k => f.includes(k))) return rule;
+  }
+  return DEFAULT_BUCKET;
+}
+
+// Category chip list is derived from whatever buckets actually appear in
+// the data, in the same priority order as BUCKET_RULES, plus "All" first
+// and "Global & Other" last if anything landed there.
+const presentLabels = new Set(DATA.map(r => bucketOf(r.food).label));
+const CATEGORY_ORDER = ["All",
+  ...BUCKET_RULES.map(r => r.label).filter(l => presentLabels.has(l)),
+  ...(presentLabels.has(DEFAULT_BUCKET.label) ? [DEFAULT_BUCKET.label] : [])
+];
+
+const colorForLabel = {};
+BUCKET_RULES.forEach(r => colorForLabel[r.label] = r.color);
+colorForLabel[DEFAULT_BUCKET.label] = DEFAULT_BUCKET.color;
+colorForLabel["All"] = "#2A2117";
+
+let state = { query:"", category:"All", sort:"distance" };
+
+const chipRow = document.getElementById('chipRow');
+CATEGORY_ORDER.forEach(cat => {
+  const chip = document.createElement('button');
+  chip.className = 'chip' + (cat === 'All' ? ' active' : '');
+  chip.dataset.cat = cat;
+  const dot = cat === 'All' ? '' : `<span class="dot" style="background:${colorForLabel[cat]}"></span>`;
+  chip.innerHTML = `${dot}${cat}`;
+  chip.addEventListener('click', () => {
+    state.category = cat;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    render();
+  });
+  chipRow.appendChild(chip);
+});
+
+document.getElementById('sortSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  state.sort = btn.dataset.sort;
+  document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+});
+
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value.trim().toLowerCase();
+  clearBtn.style.display = state.query ? 'block' : 'none';
+  render();
+});
+clearBtn.addEventListener('click', () => {
+  searchInput.value = ''; state.query=''; clearBtn.style.display='none'; render();
+});
+
+function directionsUrl(addr){
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}&travelmode=driving`;
+}
+
+function menuUrl(r){
+  // Use a verified menu link when the data provides one; otherwise fall back
+  // to a search that reliably surfaces the restaurant's own site, Google's
+  // menu panel, or a delivery-app listing.
+  if(r.menu) return r.menu;
+  return `https://www.google.com/search?q=${encodeURIComponent(r.name + ' ' + r.address + ' menu')}`;
+}
+
+function render(){
+  let rows = DATA.filter(r => {
+    const b = bucketOf(r.food);
+    if(state.category !== 'All' && b.label !== state.category) return false;
+    if(state.query){
+      const hay = (r.name + ' ' + r.food + ' ' + r.address).toLowerCase();
+      if(!hay.includes(state.query)) return false;
+    }
+    return true;
+  });
+
+  rows.sort((a,b) => state.sort === 'az'
+    ? a.name.localeCompare(b.name)
+    : a.distance - b.distance);
+
+  document.getElementById('countBadge').textContent = `${rows.length} shown`;
+
+  const list = document.getElementById('list');
+  if(rows.length === 0){
+    list.innerHTML = `<div class="empty"><span class="big">Nothing on file</span>No card matches that search or filter — try another cuisine or a shorter term.</div>`;
+    return;
+  }
+
+  list.innerHTML = rows.map(r => {
+    const b = bucketOf(r.food);
+    return `
+    <article class="card" style="--tab-color:${b.color}">
+      <div class="card-top">
+        <h2 class="name">${escapeHtml(r.name)}</h2>
+        <span class="stamp">${r.distance} mi</span>
+      </div>
+      <div class="tag-row"><span class="tag">${escapeHtml(r.food)}</span></div>
+      <div class="addr">${escapeHtml(r.address)}</div>
+      <div class="card-actions">
+        <a class="directions-link" href="${directionsUrl(r.address)}" target="_blank" rel="noopener">
+          Get Directions
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+        <a class="menu-link" href="${menuUrl(r)}" target="_blank" rel="noopener">
+          View Menu
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+render();
+</script>
+
+
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+</body></html>
