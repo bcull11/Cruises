@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dinner planner</title>
+<meta name="claude:search" content="A dinner planner that draws random recipes from a personal recipe collection. Pick the number of people, how many days to plan, quick or all recipes, and starred or all, then get a list of dinners with their ingredients and directions. Looks like a kitchen order pad with a deep green header and tomato-red accents; similar to a meal plan generator or recipe randomizer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dinners">
+<meta name="theme-color" content="#1f3d2c">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121a15);--ink:light-dark(#18201b,#ecf0ea);--soft:light-dark(#5b665e,#a9b5ac);
+  --band:light-dark(#1f3d2c,#0b140f);--bandink:#f4f1e8;--red:light-dark(#d23a26,#ff6a4f);
+  --panel:light-dark(#f3f5f1,#1a241d);--rule:light-dark(#dfe5dd,#2b3830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);padding-top:max(clamp(20px,3.5vw,44px),env(safe-area-inset-top,0px))}
+h1{font:400 clamp(32px,6vw,50px)/1.05 "Young Serif",Georgia,serif;margin:0 0 6px}
+header p{margin:0 0 18px;color:#c9d6cc}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#dfe8e1}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+select{padding:0 12px;border:1px solid #4d6b58;background:#fbfaf5;color:#18201b}
+button{cursor:pointer;border:0;padding:0 18px;font-weight:700}
+#go{background:var(--red);color:#fff}
+select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffc94d;outline-offset:2px}
+#status{margin:16px 0 0;font-size:14px;color:#c9d6cc}
+main .wrap{display:grid;gap:22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar h2{font:400 26px/1.1 "Young Serif",Georgia,serif;margin:0}
+.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+article{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.day{font-size:14px;font-weight:700;color:var(--red)}
+article h3{font:400 22px/1.15 "Young Serif",Georgia,serif;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.star{color:var(--red);font-weight:700}
+.scale{font-size:14px;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:8px 10px}
+ul{margin:0;padding-left:20px}
+li{margin:2px 0}
+li.hd{list-style:none;margin:10px 0 2px -20px;font-weight:700}
+details{border-top:1px solid var(--rule);padding-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.dir{white-space:pre-line;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+.foot a{color:var(--ink);font-size:14px}
+.swap{min-height:40px;font-size:14px;padding:0 14px}
+.empty{background:var(--panel);border-radius:16px;padding:28px;text-align:center;color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:no-preference){article{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Dinner planner</h1>
+    <p>Random dinners from your Paprika recipes, with ingredients.</p>
+    <form id="f">
+      <label>People
+        <select id="people"><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label>Days to plan
+        <select id="days"><option>1</option><option>2</option><option selected>3</option></select>
+      </label>
+      <label>Ease of prep
+        <select id="ease"><option value="quick">Quick</option><option value="all">All</option></select>
+      </label>
+      <label>Preference
+        <select id="pref"><option value="star">Starred</option><option value="all">All</option></select>
+      </label>
+      <button id="go" type="submit">Plan dinners</button>
+    </form>
+    <p id="status">Loading recipes…</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="bar" id="bar" hidden>
+      <h2 id="planTitle">Your dinners</h2>
+      <button class="ghost" id="copy" type="button">Copy ingredient list</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</main>
+<footer class="band"><div class="wrap">
+  Quick = tagged “Quick” in Paprika or 30 minutes or less. Starred = recipes with * in their Paprika name.
+  For the directions, tap the source link or open the recipe in Paprika. Dinner mains only: desserts, breads, sides, sauces and drinks are left out.
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fields = ['people','days','ease','pref'];
+const PROTEINS = [['seafood',/shrimp|prawn|salmon|fish|cod|tuna|halibut|tilapia|scallop|crab|clam|mussel|lobster|anchov/],
+  ['chicken',/chicken|turkey|duck/],['beef',/beef|steak|brisket|short rib|burger|hamburg|meatball|meatloaf|veal|bulgogi/],
+  ['pork',/pork|sausage|bacon|ham\b|prosciutto|ribs/],['lamb',/lamb/]];
+let R = [], plan = [];
+
+const protein = r => (PROTEINS.find(([, re]) => re.test((r.n + ' ' + r.ing.slice(0, 6).join(' ')).toLowerCase())) || ['vegetarian'])[0];
+const opts = () => Object.fromEntries(fields.map(f => [f, $(f).value]));
+const pool = o => R.filter(r => (o.ease === 'all' || r.quick) && (o.pref === 'all' || r.star));
+
+function pick(n, o, keep = []) {
+  // Random, no repeats, and no protein twice in a row when the pool allows it.
+  const p = pool(o).filter(r => !keep.includes(r));
+  const out = [];
+  const bag = p.slice().sort(() => Math.random() - .5);
+  for (let i = 0; i < n && bag.length; i++) {
+    const prev = out[i - 1];
+    let j = bag.findIndex(r => !prev || protein(r) !== protein(prev));
+    if (j < 0) j = 0;
+    out.push(bag.splice(j, 1)[0]);
+  }
+  return out;
+}
+
+function scaleNote(r, people) {
+  if (!r.srv) return `Servings not listed${r.srvText ? ` (“${esc(r.srvText)}”)` : ''}: check quantities for ${people}.`;
+  if (r.srv === people) return `Serves ${r.srv}: no change needed.`;
+  const f = people / r.srv, nice = {0.25:'¼',0.5:'½',0.75:'¾',1.5:'1½',2:'2×',3:'3×'}[Math.round(f*4)/4];
+  return `Serves ${r.srv}: use ${nice ? nice + (nice.endsWith('×') ? '' : ' of') : '×' + f.toFixed(2)} the ingredients for ${people}.`;
+}
+
+function card(r, i, people) {
+  const ing = r.ing.map(l => /:$/.test(l) || /^[A-Z][A-Z\s&]+$/.test(l) ? `<li class="hd">${esc(l.replace(/:$/, ''))}</li>` : `<li>${esc(l)}</li>`).join('');
+  return `<article>
+    <div class="day">Day ${i + 1}</div>
+    <h3>${esc(r.n)}</h3>
+    <div class="meta">${r.star ? '<span class="star">★ Starred</span>' : ''}<span>${r.min ? esc(r.min) + ' min' : 'Time not listed'}</span><span>${r.ing.length} ingredients</span><span>${esc(protein(r))}</span></div>
+    <div class="scale">${scaleNote(r, people)}</div>
+    <ul>${ing}</ul>
+    ${r.dir ? `<details><summary>Directions</summary><div class="dir">${esc(r.dir)}</div></details>` : ''}
+    <div class="foot">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.src || 'Source')}</a>` : `<span></span>`}
+      <button class="ghost swap" type="button" data-i="${i}">Swap this one</button></div>
+  </article>`;
+}
+
+function render() {
+  const o = opts(), people = +o.people, n = pool(o).length;
+  $('status').textContent = `${n} recipe${n === 1 ? '' : 's'} match these choices · ${R.length} dinner recipes in all`;
+  if (!plan.length) { $('bar').hidden = true; $('cards').innerHTML = n ? '' : `<div class="empty">No recipes match. Try “All” for ease or preference.</div>`; return; }
+  $('bar').hidden = false;
+  $('planTitle').textContent = `${plan.length} dinner${plan.length > 1 ? 's' : ''} for ${people}`;
+  $('cards').innerHTML = plan.map((r, i) => card(r, i, people)).join('') +
+    (plan.length < +o.days ? `<div class="empty">Only ${plan.length} recipe${plan.length > 1 ? 's' : ''} match, so the plan is short. Try “All” for more.</div>` : '');
+}
+
+function save() {
+  try { localStorage.setItem('mealplan', JSON.stringify({ o: opts(), ids: plan.map(r => r.n) })); } catch {}
+  window.claude?.hot?.snapshot?.(() => ({ o: opts(), ids: plan.map(r => r.n) }));
+}
+
+function restore(d) {
+  if (!d?.o) return false;
+  fields.forEach(f => { if (d.o[f]) $(f).value = d.o[f]; });
+  plan = (d.ids || []).map(n => R.find(r => r.n === n)).filter(Boolean);
+  return true;
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); plan = pick(+$('days').value, opts()); render(); save(); });
+fields.forEach(f => $(f).addEventListener('change', () => { render(); save(); }));
+$('cards').addEventListener('click', e => {
+  const b = e.target.closest('.swap'); if (!b) return;
+  const i = +b.dataset.i, [r] = pick(1, opts(), plan);
+  if (r) { plan[i] = r; render(); save(); } else b.textContent = 'No other match';
+});
+$('copy').addEventListener('click', async () => {
+  const people = $('people').value;
+  const text = plan.map((r, i) => `Day ${i + 1}: ${r.n}${r.srv ? ` (serves ${r.srv}, cooking for ${people})` : ''}\n` + r.ing.map(l => '- ' + l).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
+  catch { $('copy').textContent = 'Copy not allowed here'; }
+  setTimeout(() => $('copy').textContent = 'Copy ingredient list', 1800);
+});
+
+async function load() {
+  try {
+    const res = await fetch('recipes.json');
+    const reader = res.body.getReader(); let got = 0; const parts = [];
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length;
+      $('status').textContent = `Loading recipes… ${(got / 1e6).toFixed(1)} MB`; }
+    R = JSON.parse(await new Blob(parts).text());
+  } catch (err) { $('status').textContent = 'Could not load the recipes. Reload the page to try again.'; return; }
+  const hot = window.claude?.hot;
+  const boot = d => {
+    let ok = restore(d);
+    if (!ok) { try { ok = restore(JSON.parse(localStorage.getItem('mealplan'))); } catch {} }
+    if (!plan.length) plan = pick(+$('days').value, opts());
+    render(); save();
+  };
+  hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+load();
+}
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+</body>
+</html>
